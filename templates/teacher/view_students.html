@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="card-header">
+        <h3>Class Roster</h3>
+        <p style="color: rgba(255,255,255,0.6);">Manage student performance records</p>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                    <th style="padding: 1rem; color: var(--amber-accent);">Name</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Email (Linked)</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Attendance</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Marks</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr class="student-row" id="row-{{ student.id }}"
+                    style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">{{ student.name }}</td>
+                    <td style="padding: 1rem; color: #3498db;">{{ student.email }}</td>
+                    <td style="padding: 1rem;">{{ student.attendance_pct }}%</td>
+                    <td style="padding: 1rem;">{{ student.internal_marks }}</td>
+                    <td style="padding: 1rem; display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('main.teacher_edit_student', doc_id=student.id) }}"
+                            style="padding: 4px 12px; background: rgba(255,255,255,0.1); border-radius: 4px; color: var(--amber-accent); text-decoration: none; font-size: 0.9rem;">
+                            Edit
+                        </a>
+                        <button onclick="deleteStudent('{{ student.id }}')"
+                            style="padding: 4px 12px; background: rgba(231, 76, 60, 0.2); border: 1px solid rgba(231, 76, 60, 0.5); border-radius: 4px; color: #e74c3c; cursor: pointer; font-size: 0.9rem;">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding: 2rem; text-align: center; color: rgba(255,255,255,0.5);">
+                        No student records found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function deleteStudent(docId) {
+        if (!confirm('Are you sure you want to delete this record?')) return;
+
+        try {
+            const response = await fetch(`/teacher/student/${docId}/delete`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                const row = document.getElementById(`row-${docId}`);
+                if (row) row.remove();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Delete error:', error);
+            alert('Failed to delete record.');
+        }
+    }
+</script>
+{% endblock %}

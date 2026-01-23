@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    :root {
+        --midnight-eagle: #177e89;
+        --metallic-seaweed: #084c61;
+        --amber-accent: #ffc857;
+        --coral-alert: #db3a34;
+        --glass-bg: rgba(255, 255, 255, 0.07);
+    }
+
+    .auth-wrapper {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top right, var(--metallic-seaweed), #0a0a0a);
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 3rem;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-header h2 {
+        color: var(--amber-accent);
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    label {
+        display: block;
+        color: #e0e0e0;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    input,
+    select {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--amber-accent);
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-primary {
+        background: var(--amber-accent);
+        color: var(--metallic-seaweed);
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        margin-top: 1rem;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 200, 87, 0.3);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .auth-footer a {
+        color: var(--amber-accent);
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>{{ 'Sign In' }}</h2>
+            <p style="color: #b0b0b0;">{{ 'Welcome back to the prediction engine.' }}</p>
+        </div>
+
+        <form id="auth-form">
+            <div class="form-group">
+                <label>Institutional Email</label>
+                <input type="email" name="email" required placeholder="name@university.edu">
+            </div>
+
+            <div class="form-group">
+                <label>Secure Password</label>
+                <input type="password" name="password" required placeholder="••••••••">
+            </div>
+
+
+            <button type="submit" id="submit-btn" class="btn-primary" style="width: 100%;">
+                Login
+            </button>
+        </form>
+
+        <!-- Footer removed as per user request -->
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDKWj3Yf05kiFGNmlvPGTDSekRJlLlQ9XA",
+        authDomain: "student-teacher-predictor.firebaseapp.com",
+        projectId: "student-teacher-predictor",
+        storageBucket: "student-teacher-predictor.firebasestorage.app",
+        messagingSenderId: "66157760214",
+        appId: "1:66157760214:web:2069c14af5fc3ee5564377"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const authForm = document.getElementById('auth-form');
+
+    authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const mode = "{{ mode }}";
+        const email = authForm.email.value;
+        const password = authForm.password.value;
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Reset UI
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying...';
+
+        try {
+            if (mode === 'login') {
+                // 1. Authenticate with Firebase Client SDK
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+
+                // 2. Force refresh and get the ID Token (includes Custom Claims)
+                const idToken = await userCredential.user.getIdToken(true);
+
+                // 3. Send to Flask Backend via POST
+                const formData = new FormData();
+                formData.append('id_token', idToken);
+
+                const response = await fetch("{{ url_for('main.login') }}", {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else {
+                    const result = await response.text();
+                    alert("Failure: " + result);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Login';
+                }
+            }
+
+        } catch (error) {
+            console.error("Auth Error:", error.code, error.message);
+            alert("Error: " + error.message);
+            submitBtn.disabled = false;
+            submitBtn.textContent = mode === 'login' ? 'Login' : 'Register Account';
+        }
+    });
+</script>
+{% endblock %}

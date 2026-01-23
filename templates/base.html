@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus AI | Performance Engine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    :root {
+      --midnight-eagle: #177e89;
+      --metallic-seaweed: #084c61;
+      --amber-accent: #ffc857;
+      --text-main: #f0f0f0;
+      --sidebar-bg: rgba(8, 76, 97, 0.95);
+    }
+
+    body {
+      background: #0a0a0a;
+      color: var(--text-main);
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 2rem;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--metallic-seaweed), transparent);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a href="{{ url_for('main.dashboard') }}" class="header-brand">NEXUS AI</a>
+    <div class="header-nav">
+      {% if session.get('user') %}
+      <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('main.logout') }}" class="logout-btn">Logout</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="main-content" style="padding-top: 2rem;">
+    {# Flash Messages Container #}
+    <div class="alerts-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <style>
+        .alert-success {
+          border-left: 4px solid #2ecc71;
+        }
+
+        .alert-danger {
+          border-left: 4px solid #e74c3c;
+        }
+
+        .alert-warning {
+          border-left: 4px solid var(--amber-accent);
+        }
+      </style>
+      {% for category, message in messages %}
+      <div class="glass-card alert-{{ category }}"
+        style="padding: 1rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05);">
+        {{ message }}
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+    </div>
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+
+</html>

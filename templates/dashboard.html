@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--amber-accent);">Welcome, {{ user.email.split('@')[0] | capitalize }}</h1>
+    <p style="color: rgba(255,255,255,0.6);">Role: <span style="color: var(--amber-accent); font-weight: bold;">{{
+            user.role | upper }}</span></p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>System Overview</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div
+                style="text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--amber-accent);">
+                    {{ "94%" if user.role == 'student' else "128" }}
+                </div>
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">
+                    {{ "Attendance" if user.role == 'student' else "Total Students" }}
+                </div>
+            </div>
+            <div
+                style="text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--amber-accent);">
+                    {{ "A+" if user.role == 'student' else "12" }}
+                </div>
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">
+                    {{ "Predicted" if user.role == 'student' else "At-Risk" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Nexus Actions</h3>
+        </div>
+        {% if user.role in ['teacher', 'admin'] %}
+        <button class="btn-primary" style="width: 100%; margin-bottom: 1rem;">Run Prediction Engine</button>
+        <button class="btn-primary"
+            style="width: 100%; background: transparent; border: 1px solid var(--amber-accent); color: var(--amber-accent);">
+            Generate Report (PDF)
+        </button>
+        {% else %}
+        <button class="btn-primary" style="width: 100%; margin-bottom: 1rem;">Course Recommendations</button>
+        <button class="btn-primary"
+            style="width: 100%; background: transparent; border: 1px solid var(--amber-accent); color: var(--amber-accent);">
+            View Lab Performance
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.role in ['teacher', 'admin'] %}
+<div class="glass-card" style="margin-top: 2rem; border-left: 4px solid var(--amber-accent);">
+    <div class="card-header">
+        <h3>Add Student Record</h3>
+        <p style="color: rgba(255,255,255,0.5); font-size: 0.9rem;">Input performance metrics for ML analysis.</p>
+    </div>
+    <form action="{{ url_for('main.add_student') }}" method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" name="name" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+                <label>Attendance (%)</label>
+                <input type="number" name="attendance_pct" min="0" max="100" required placeholder="0-100">
+            </div>
+            <div class="form-group">
+                <label>Internal Marks</label>
+                <input type="number" name="internal_marks" min="0" max="100" required placeholder="Avg Grade">
+            </div>
+            <div class="form-group">
+                <label>Study Hours</label>
+                <input type="number" name="study_hours" min="0" required placeholder="Hours/Week">
+            </div>
+        </div>
+        <button type="submit" class="btn-primary" style="margin-top: 2rem; padding: 12px 30px;">
+            Save to Cloud & Sync
+        </button>
+    </form>
+</div>
+{% endif %}
+
+{% if user.role == 'student' %}
+<div class="glass-card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Performance Trends</h3>
+    </div>
+    <div
+        style="height: 150px; display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px;">
+        <p style="color: rgba(255,255,255,0.4);">Graph Visualization Placeholder (Phase 2)</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

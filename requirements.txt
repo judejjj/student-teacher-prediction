@@ -1,0 +1,5 @@
+flask
+firebase-admin>=6.2.0
+python-dotenv
+pandas
+flask-cors

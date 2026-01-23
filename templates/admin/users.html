@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="card-header" style="flex-direction: column; align-items: flex-start; gap: 1rem;">
+        <div>
+            <h3>System Users</h3>
+            <p style="color: rgba(255,255,255,0.6);">Manage all registered accounts</p>
+        </div>
+
+        <div style="display: flex; gap: 1rem; width: 100%;">
+            <input type="text" id="searchInput" placeholder="Search by email..."
+                style="flex: 2; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white;">
+
+            <select id="roleFilter"
+                style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white;">
+                <option value="all">All Roles</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;" id="usersTable">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); text-align: left;">
+                    <th style="padding: 1rem; color: var(--amber-accent);">Email</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Role</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">UID</th>
+                    <th style="padding: 1rem; color: var(--amber-accent);">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="user-row" id="row-{{ user.uid }}" data-role="{{ user.role }}"
+                    style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;" class="user-email">{{ user.email }}</td>
+                    <td style="padding: 1rem;">
+                        <span
+                            style="padding: 4px 8px; border-radius: 4px; background: rgba(255,255,255,0.1); font-size: 0.8rem; text-transform: uppercase;">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem; font-family: monospace; font-size: 0.9rem; color: rgba(255,255,255,0.5);">
+                        {{ user.uid }}
+                    </td>
+                    <td style="padding: 1rem; display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('main.admin_edit_user', uid=user.uid) }}"
+                            style="padding: 4px 12px; background: rgba(255,255,255,0.1); border-radius: 4px; color: var(--amber-accent); text-decoration: none; font-size: 0.9rem;">
+                            Edit
+                        </a>
+                        <button onclick="deleteUser('{{ user.uid }}')"
+                            style="padding: 4px 12px; background: rgba(231, 76, 60, 0.2); border: 1px solid rgba(231, 76, 60, 0.5); border-radius: 4px; color: #e74c3c; cursor: pointer; font-size: 0.9rem;">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 2rem; text-align: center; color: rgba(255,255,255,0.5);">
+                        No users found in database mirror.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
+    const tableRows = document.querySelectorAll('.user-row');
+
+    function filterUsers() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const roleValue = roleFilter.value;
+
+        tableRows.forEach(row => {
+            const email = row.querySelector('.user-email').textContent.toLowerCase();
+            const role = row.getAttribute('data-role');
+
+            const matchesSearch = email.includes(searchTerm);
+            const matchesRole = roleValue === 'all' || role === roleValue;
+
+            if (matchesSearch && matchesRole) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterUsers);
+    roleFilter.addEventListener('change', filterUsers);
+
+    // AJAX Delete Function
+    async function deleteUser(uid) {
+        if (!confirm('Are you sure? This cannot be undone.')) return;
+
+        try {
+            const response = await fetch(`/admin/user/${uid}/delete`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                // Remove the row from DOM
+                const row = document.getElementById(`row-${uid}`);
+                if (row) {
+                    row.remove();
+                }
+                // Re-run filter in case pagination/counts logic needs update (simplified here)
+                filterUsers();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Delete error:', error);
+            alert('Failed to delete user.');
+        }
+    }
+</script>
+{% endblock %}

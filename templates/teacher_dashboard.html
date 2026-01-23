@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--amber-accent);">Welcome, {{ user.email.split('@')[0] | capitalize }}</h1>
+    <p style="color: rgba(255,255,255,0.6);">Role: <span
+            style="color: var(--amber-accent); font-weight: bold;">TEACHER</span></p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Class Overview</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div
+                style="text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--amber-accent);">{{ stats.total_students }}
+                </div>
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">Total Students</div>
+            </div>
+            <div
+                style="text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 2rem; font-weight: bold; color: #e74c3c;">{{ stats.at_risk }}</div>
+                <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;">At-Risk</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Quick Navigation</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <a href="{{ url_for('main.teacher_add_student_view') }}" class="btn-primary"
+                style="text-decoration: none; text-align: center; background: var(--amber-accent); color: var(--metallic-seaweed);">
+                + Add Student Record
+            </a>
+            <a href="{{ url_for('main.teacher_view_students') }}" class="btn-primary"
+                style="text-decoration: none; text-align: center; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white;">
+                Manage Student List
+            </a>
+            <a href="#" class="btn-primary"
+                style="text-decoration: none; text-align: center; background: transparent; border: 1px solid var(--amber-accent); color: var(--amber-accent);">
+                AI Workload Analysis
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

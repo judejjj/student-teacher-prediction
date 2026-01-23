@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: var(--amber-accent);">Create Department Account</h1>
+        <p style="color: rgba(255,255,255,0.6);">Adding a new user to the <strong>{{ department }}</strong> department.
+        </p>
+    </div>
+
+    <div class="glass-card">
+        <form method="POST">
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Institutional Email</label>
+                <input type="email" name="email" required placeholder="name@university.edu"
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Temporary Password</label>
+                <input type="password" name="password" required placeholder="••••••••"
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Assigned Role</label>
+                <select name="role" required
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+                <small style="color: rgba(255,255,255,0.4); display: block; margin-top: 0.5rem;">
+                    Note: Staff can only provision Teachers and Students.
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn-primary" style="flex: 1;">Create Account</button>
+                <a href="{{ url_for('main.dashboard') }}" class="btn-primary"
+                    style="flex: 1; text-align: center; text-decoration: none; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

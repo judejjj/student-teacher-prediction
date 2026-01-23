@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>
+        <h1 style="color: var(--amber-accent);">Manage Department Users</h1>
+        <p style="color: rgba(255,255,255,0.6);">Active Directory for <strong>{{ department }}</strong></p>
+    </div>
+    <a href="{{ url_for('main.dept_staff_add_user') }}" class="btn-primary" style="text-decoration: none;">+ New
+        Account</a>
+</div>
+
+<div class="glass-card">
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; color: white; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 1rem;">Email</th>
+                    <th style="padding: 1rem;">Role</th>
+                    <th style="padding: 1rem;">Created</th>
+                    <th style="padding: 1rem; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem;">{{ user.email }}</td>
+                    <td style="padding: 1rem;">
+                        <span
+                            style="padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; background: rgba(255, 200, 87, 0.1); color: var(--amber-accent); border: 1px solid rgba(255, 200, 87, 0.2);">
+                            {{ user.role | upper }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem; color: rgba(255,255,255,0.5); font-size: 0.9rem;">
+                        {{ user.created_at.strftime('%Y-%m-%d') if user.created_at and user.created_at.strftime else
+                        'N/A' }}
+                    </td>
+                    <td style="padding: 1rem; text-align: right;">
+                        <!-- Reusing admin edit logic for now but scoped to staff UI if needed -->
+                        <a href="{{ url_for('main.admin_edit_user', uid=user.uid) }}"
+                            style="color: var(--amber-accent); margin-right: 1rem; text-decoration: none;">Edit</a>
+                        <button onclick="deleteUser('{{ user.uid }}')"
+                            style="background: none; border: none; color: #db3a34; cursor: pointer; padding: 0;">Delete</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function deleteUser(uid) {
+        if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+
+        try {
+            const response = await fetch(`/admin/user/${uid}/delete`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            alert('Failed to delete user.');
+        }
+    }
+</script>
+{% endblock %}

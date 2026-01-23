@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--amber-accent);">Welcome, {{ user.email.split('@')[0] | capitalize }}</h1>
+    <p style="color: rgba(255,255,255,0.6);">Role: <span
+            style="color: var(--amber-accent); font-weight: bold;">STUDENT</span></p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>My Performance</h3>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <div
+                style="text-align: center; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 1.5rem; font-weight: bold; color: var(--amber-accent);">{{ student.attendance_pct
+                    }}%</div>
+                <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px;">Overall Attendance</div>
+            </div>
+            <div
+                style="text-align: center; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 1.5rem; font-weight: bold; color: var(--amber-accent);">{{
+                    student.predicted_grade }}</div>
+                <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px;">Predicted Grade</div>
+            </div>
+            <div
+                style="text-align: center; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 1.5rem; font-weight: bold; color: #2ecc71;">{{ student.internal_marks }}</div>
+                <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px;">Avg Internal Marks</div>
+            </div>
+            <div
+                style="text-align: center; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                <div style="font-size: 1.5rem; font-weight: bold; color: #3498db;">{{ student.study_hours }}h</div>
+                <div style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px;">Study / Week</div>
+            </div>
+        </div>
+        <div
+            style="margin-top: 1rem; padding: 1rem; background: rgba(255,191,0,0.1); border-radius: 8px; border: 1px solid rgba(255,191,0,0.2);">
+            <p style="font-size: 0.85rem; color: var(--amber-accent); margin: 0;">
+                <strong>Insight:</strong> Your performance is based on latest teacher reviews.
+            </p>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Student Portal</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <button class="btn-primary"
+                style="width: 100%; background: var(--amber-accent); color: var(--metallic-seaweed);">
+                AI Course Recommendations
+            </button>
+            <button class="btn-primary"
+                style="width: 100%; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white;">
+                Detailed Analytics Report
+            </button>
+            <button class="btn-primary"
+                style="width: 100%; background: transparent; border: 1px solid var(--amber-accent); color: var(--amber-accent);">
+                Message Department Staff
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Performance Trends</h3>
+        <p style="color: rgba(255,255,255,0.5); font-size: 0.85rem;">Historical attendance and marks tracking</p>
+    </div>
+    <div style="height: 300px; padding: 1rem;">
+        <canvas id="performanceChart"></canvas>
+    </div>
+</div>
+
+<script>
+    const historyData = {{ history | tojson }};
+
+    if (historyData.length > 0) {
+        const labels = historyData.map(h => h.assessment_date || h.timestamp || 'N/A');
+        const attendance = historyData.map(h => parseInt(h.attendance_pct || 0));
+        const marks = historyData.map(h => parseInt(h.internal_marks || 0));
+
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Attendance %',
+                        data: attendance,
+                        borderColor: '#FFD700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Internal Marks',
+                        data: marks,
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(255,255,255,0.1)' },
+                        ticks: { color: 'rgba(255,255,255,0.6)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255,255,255,0.6)' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: 'white' }
+                    }
+                }
+            }
+        });
+    } else {
+        const container = document.getElementById('performanceChart').parentElement;
+        container.innerHTML = `<div style="height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.4);">
+            No historical data available yet.
+        </div>`;
+    }
+</script>
+{% endblock %}

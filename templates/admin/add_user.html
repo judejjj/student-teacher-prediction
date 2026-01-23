@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="color: var(--amber-accent);">Create New Account</h1>
+        <p style="color: rgba(255,255,255,0.6);">Administrators can create users for all roles here.</p>
+    </div>
+
+    <div class="glass-card">
+        <form method="POST" action="{{ url_for('main.admin_add_user') }}">
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Institutional Email</label>
+                <input type="email" name="email" required placeholder="user@university.edu"
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Temporary Password</label>
+                <input type="password" name="password" required placeholder="••••••••"
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Full Name (Optional)</label>
+                <input type="text" name="name" placeholder="John Doe"
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Department</label>
+                <input type="text" name="department" placeholder="e.g. Computer Science" required
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; color: #e0e0e0; margin-bottom: 0.5rem;">Assigned Role</label>
+                <select name="role" required
+                    style="width: 100%; padding: 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white;">
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                    <option value="deptstaff">Dept Staff</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn-primary"
+                    style="flex: 2; padding: 14px; border-radius: 8px; font-weight: bold; background: var(--amber-accent); color: var(--metallic-seaweed); border: none; cursor: pointer;">
+                    Create User Account
+                </button>
+                <a href="{{ url_for('main.dashboard') }}"
+                    style="flex: 1; text-align: center; padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); color: white; text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; justify-content: center;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

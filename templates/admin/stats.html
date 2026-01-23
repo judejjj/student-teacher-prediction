@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="card-header">
+        <h3>School Statistics</h3>
+        <p style="color: rgba(255,255,255,0.6);">Performance data aggregation</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+        <div style="padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px;">
+            <h4 style="color: var(--amber-accent); margin-bottom: 1rem;">Average Attendance</h4>
+            <div style="height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                <div style="width: {{ stats.avg_attendance }}%; height: 100%; background: #2ecc71; border-radius: 5px;">
+                </div>
+            </div>
+            <p style="text-align: right; margin-top: 0.5rem; color: #2ecc71;">{{ stats.avg_attendance }}%</p>
+        </div>
+
+        <div style="padding: 1.5rem; background: rgba(0,0,0,0.3); border-radius: 12px;">
+            <h4 style="color: var(--amber-accent); margin-bottom: 1rem;">Pass Rate</h4>
+            <div style="height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                <div
+                    style="width: {{ stats.pass_rate }}%; height: 100%; background: var(--amber-accent); border-radius: 5px;">
+                </div>
+            </div>
+            <p style="text-align: right; margin-top: 0.5rem; color: var(--amber-accent);">{{ stats.pass_rate }}%</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

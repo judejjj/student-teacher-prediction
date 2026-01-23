@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="color: var(--amber-accent);">Departmental Analytics</h1>
+    <p style="color: rgba(255,255,255,0.6);">Summary for <strong>{{ stats.department }}</strong></p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Staff Deployment</h3>
+        </div>
+        <div style="text-align: center; padding: 1rem;">
+            <div style="font-size: 3rem; font-weight: bold; color: var(--amber-accent);">{{ stats.total_teachers }}
+            </div>
+            <p style="color: rgba(255,255,255,0.5);">Active Teachers</p>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>Student Enrollment</h3>
+        </div>
+        <div style="text-align: center; padding: 1rem;">
+            <div style="font-size: 3rem; font-weight: bold; color: var(--amber-accent);">{{ stats.total_students }}
+            </div>
+            <p style="color: rgba(255,255,255,0.5);">Registered Students</p>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>System Coverage</h3>
+        </div>
+        <div style="text-align: center; padding: 1rem;">
+            <div style="font-size: 3rem; font-weight: bold; color: #2ecc71;">{{ stats.total_users }}</div>
+            <p style="color: rgba(255,255,255,0.5);">Total Directory Entries</p>
+        </div>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Quality of Life Improvements</h3>
+    </div>
+    <ul style="color: rgba(255,255,255,0.8); line-height: 1.8;">
+        <li>✅ Scoped management: You only see and manage your department's data.</li>
+        <li>✅ Rapid provisioning: Accounts created are automatically assigned to <strong>{{ stats.department
+                }}</strong>.</li>
+        <li>✅ Unified delete flow: Integrated with the core auth removal system.</li>
+    </ul>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('main.dashboard') }}" class="btn-primary" style="text-decoration: none;">Back to Dashboard</a>
+</div>
+{% endblock %}
